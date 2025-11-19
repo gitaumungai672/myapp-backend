@@ -5,14 +5,11 @@ const { Pool } = require('pg');
 
 const app = express();
 
-// Middlewares
+// Middleware
 app.use(express.json());
-
-// CORS – for now allow everything (we’ll tighten later)
 app.use(cors());
 
-// Postgres connection
-// We’ll set DATABASE_URL in Render later
+// Postgres connection (Render + local .env both use DATABASE_URL)
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: {
@@ -20,12 +17,17 @@ const pool = new Pool({
   },
 });
 
-// Simple route to test API
+// Root route – good sanity check
+app.get('/', (req, res) => {
+  res.send('Backend is running 🚀');
+});
+
+// Health route
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', time: new Date().toISOString() });
 });
 
-// Example: GET all users
+// Users route – MUST exist for /api/users
 app.get('/api/users', async (req, res) => {
   try {
     const result = await pool.query('SELECT id, name, email FROM users');
